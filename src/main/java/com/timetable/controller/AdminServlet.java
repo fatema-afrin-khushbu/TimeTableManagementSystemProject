@@ -12,22 +12,26 @@ public class AdminServlet extends HttpServlet {
     private final AdminDAO adminDAO = new AdminDAO();
 
     @Override
-    protected void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
+    protected void doGet(HttpServletRequest request, 
+                         HttpServletResponse response) 
+                         throws ServletException, IOException {
         HttpSession session = request.getSession(false);
         if (session == null || session.getAttribute("user") == null) {
             response.sendRedirect("login.jsp");
             return;
         }
-        
         request.setAttribute("teachers", adminDAO.getAllTeachers());
         request.setAttribute("classrooms", adminDAO.getAllClassrooms());
         request.setAttribute("courses", adminDAO.getAllCourses());
         request.setAttribute("slots", adminDAO.getAllTimetableSlots());
-        request.getRequestDispatcher("admin-dashboard.jsp").forward(request, response);
+        request.getRequestDispatcher("admin-dashboard.jsp")
+               .forward(request, response);
     }
 
     @Override
-    protected void doPost(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
+    protected void doPost(HttpServletRequest request, 
+                          HttpServletResponse response) 
+                          throws ServletException, IOException {
         String action = request.getParameter("action");
         try {
             if ("addTeacher".equals(action)) {
@@ -36,6 +40,13 @@ public class AdminServlet extends HttpServlet {
                     request.getParameter("password"),
                     request.getParameter("fullName"),
                     request.getParameter("department")
+                );
+            } else if ("addStudent".equals(action)) {
+                adminDAO.addStudent(
+                    request.getParameter("username"),
+                    request.getParameter("password"),
+                    request.getParameter("fullName"),
+                    request.getParameter("semester")
                 );
             } else if ("addClassroom".equals(action)) {
                 adminDAO.addClassroom(
@@ -57,9 +68,12 @@ public class AdminServlet extends HttpServlet {
                     Integer.parseInt(request.getParameter("classroomId"))
                 );
             }
-            request.setAttribute("successMessage", "Operation performed successfully!");
+            request.setAttribute("successMessage", 
+                                 "Operation performed successfully!");
         } catch (SQLException e) {
-            request.setAttribute("errorMessage", "Conflict Error: Target entity resource is busy or duplicated context details.");
+            request.setAttribute("errorMessage", 
+                "Conflict Error: Target entity resource is busy " +
+                "or duplicated context details.");
         }
         doGet(request, response);
     }
